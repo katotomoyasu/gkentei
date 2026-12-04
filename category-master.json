@@ -1,0 +1,44 @@
+{
+  "科目1": {
+    "category": "AI基礎と歴史",
+    "categorySlug": "g1",
+    "subcategories": {
+      "AI基礎と歴史": "ai-kiso-rekishi"
+    }
+  },
+  "科目2": {
+    "category": "機械学習",
+    "categorySlug": "g2",
+    "subcategories": {
+      "機械学習": "kikai-gakushu"
+    }
+  },
+  "科目3": {
+    "category": "深層学習",
+    "categorySlug": "g3",
+    "subcategories": {
+      "深層学習": "shinso-gakushu"
+    }
+  },
+  "科目4": {
+    "category": "画像言語生成AI",
+    "categorySlug": "g4",
+    "subcategories": {
+      "画像言語生成AI": "gazo-gengo-seisei"
+    }
+  },
+  "科目5": {
+    "category": "社会実装",
+    "categorySlug": "g5",
+    "subcategories": {
+      "社会実装": "shakai-jisso"
+    }
+  },
+  "科目6": {
+    "category": "法律と倫理",
+    "categorySlug": "g6",
+    "subcategories": {
+      "法律と倫理": "horitsu-rinri"
+    }
+  }
+}
