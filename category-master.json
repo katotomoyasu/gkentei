@@ -26,7 +26,8 @@
     "categorySlug": "g103",
     "subcategories": {
       "深層学習": "shinso-gakushu",
-      "NN基礎と活性化関数": "nn-kiso"
+      "NN基礎と活性化関数": "nn-kiso",
+      "正則化と最適化": "seisoku-saitekika"
     }
   },
   "G104": {
