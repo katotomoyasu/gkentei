@@ -4,7 +4,8 @@
     "category": "AI基礎と歴史",
     "categorySlug": "g101",
     "subcategories": {
-      "AI基礎と歴史": "ai-kiso-rekishi"
+      "AI基礎と歴史": "ai-kiso-rekishi",
+      "AI定義と議論": "ai-teigi-giron"
     }
   },
   "G102": {
