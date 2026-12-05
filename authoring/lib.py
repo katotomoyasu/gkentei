@@ -57,6 +57,22 @@ def load_existing_texts(exclude_prefix):
     return texts
 
 
+STEM_TAILS = ("として、最も適切なものはどれか。", "として最も適切なものはどれか。", "最も適切なものはどれか。",
+              "を何と呼ぶか。", "はどれか。", "どれか。", "の説明として、")
+
+
+def core(text):
+    t = text
+    for w in STEM_TAILS:
+        t = t.replace(w, "")
+    return t
+
+
+def final_diff(q):
+    """評価パスで見直した難易度があれば、それを最終的な難易度として使う。"""
+    return q["review"].get("diff2", q["diff"])
+
+
 def check(meta, qs, letters):
     """自動チェック。(errors, warnings, stats) を返す。"""
     errors, warnings = [], []
@@ -79,7 +95,7 @@ def check(meta, qs, letters):
     # バッチ内の重複
     for i in range(n):
         for j in range(i + 1, n):
-            r = difflib.SequenceMatcher(None, texts[i], texts[j]).ratio()
+            r = difflib.SequenceMatcher(None, core(texts[i]), core(texts[j])).ratio()
             if r > 0.75:
                 warnings.append(f"No.{i+1} と No.{j+1}: 問題文が類似（{r:.2f}）")
     # 既存問題との重複
@@ -87,7 +103,7 @@ def check(meta, qs, letters):
     existing = load_existing_texts(prefix)
     for i, t in enumerate(texts, 1):
         for e in existing:
-            if difflib.SequenceMatcher(None, t, e).ratio() > 0.8:
+            if difflib.SequenceMatcher(None, core(t), core(e)).ratio() > 0.8:
                 warnings.append(f"No.{i}: 既存問題と類似: {e[:30]}…")
                 break
     # 正解が最長になる割合（長い選択肢＝正解の偏り）
@@ -97,7 +113,7 @@ def check(meta, qs, letters):
         if len(q["ans"]) == max(len(c) for c in ch) and len(q["ans"]) > min(len(c) for c in ch):
             longest += 1
     ratio_longest = longest / n
-    clearly = sum(1 for q in qs if len(q["ans"]) > 1.15 * max(len(w) for w, _ in q["wrongs"]))
+    clearly = sum(1 for q in qs if len(q["ans"]) >= 20 and len(q["ans"]) > 1.15 * max(len(w) for w, _ in q["wrongs"]))
     if ratio_longest > 0.5:
         warnings.append(f"正解が最長の選択肢になる割合が高い: {ratio_longest:.0%}")
     if clearly / n > 0.15:
@@ -105,7 +121,7 @@ def check(meta, qs, letters):
     neg = sum(1 for q in qs if any(w in q["text"] for w in NEG_WORDS))
     if neg / n > 0.15:
         warnings.append(f"否定形の問題が多い: {neg}/{n}")
-    dist = {d: sum(1 for q in qs if q["diff"] == d) for d in (1, 2, 3)}
+    dist = {d: sum(1 for q in qs if final_diff(q) == d) for d in (1, 2, 3)}
     cnt = {l: letters.count(l) for l in LET}
     stats = dict(n=n, 難易度=dist, 正解位置=cnt, 正解が最長=f"{ratio_longest:.0%}", 明らかに長い=clearly, 否定形=neg)
     return errors, warnings, stats
@@ -155,7 +171,7 @@ def write_excel(meta, qs, letters):
         rv = q["review"]
         status = rv.get("status", "未評価")
         wr.append([i, status, q["src"], rv.get("fact", ""), STAR[q["diff"]],
-                   STAR.get(rv.get("diff2", q["diff"]), ""), rv.get("distractor", ""),
+                   STAR[final_diff(q)], rv.get("distractor", ""),
                    rv.get("fresh", ""), rv.get("note", "")])
         if status == "要確認":
             continue  # アプリの問題集には入れない
@@ -170,11 +186,11 @@ def write_excel(meta, qs, letters):
         detail = "\n".join(f"{LET[k]}：{exps[k]}" for k in range(4))
         src = f"{SYLLABUS} {q['src']}"
         r = wm.max_row + 1
-        wm.append([i, STAR[q["diff"]], q["text"], *choices, None,
+        wm.append([i, STAR[final_diff(q)], q["text"], *choices, None,
                    f'=IF(H{r}="","",IF(H{r}="{letter}","〇","×"))', q["why"], src])
-        wd.append([i, STAR[q["diff"]], q["text"], letter, *choices, q["why"], detail, src])
+        wd.append([i, STAR[final_diff(q)], q["text"], letter, *choices, q["why"], detail, src])
         answers.append((i, letter))
-        counts[q["diff"]] += 1
+        counts[final_diff(q)] += 1
         included += 1
     wk.append(["タイトル", title])
     wk.append(["総問題数", included])
