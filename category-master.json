@@ -14,7 +14,8 @@
     "category": "機械学習",
     "categorySlug": "g102",
     "subcategories": {
-      "機械学習": "kikai-gakushu"
+      "機械学習": "kikai-gakushu",
+      "教師あり学習": "kyoshi-ari"
     }
   },
   "G103": {
