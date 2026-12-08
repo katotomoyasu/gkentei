@@ -127,6 +127,20 @@ def check(meta, qs, letters):
     return errors, warnings, stats
 
 
+def apply_ov(questions, ov, min_ratio=0.25):
+    """選択肢の書き換え（長さの調整）を適用する。番号のずれを防ぐため、
+    元の選択肢と似ていない書き換え（別の問題向けの内容）はエラーにする。"""
+    for i, (a, w1, w2, w3) in ov.items():
+        q = questions[i - 1]
+        olds = [q["ans"]] + [w for w, _ in q["wrongs"]]
+        for k, (o, n) in enumerate(zip(olds, [a, w1, w2, w3])):
+            r = difflib.SequenceMatcher(None, o, n).ratio()
+            if r < min_ratio:
+                raise SystemExit(f"番号のずれの疑い: No.{i} 選択肢{k}: {o[:20]}… → {n[:20]}…（類似度 {r:.2f}）")
+        q["ans"] = a
+        q["wrongs"] = [(w, e) for w, (_, e) in zip([w1, w2, w3], q["wrongs"])]
+
+
 def register_category(meta):
     m = json.load(open(MASTER, encoding="utf-8"))
     key = meta["subject"]
