@@ -38,7 +38,8 @@
     "categorySlug": "g104",
     "subcategories": {
       "画像言語生成AI": "gazo-gengo-seisei",
-      "画像認識": "gazo-ninshiki"
+      "画像認識": "gazo-ninshiki",
+      "自然言語処理": "shizen-gengo"
     }
   },
   "G105": {
